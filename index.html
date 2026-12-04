@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collatz Lab</title>
+<style>
+:root{--bg:#0c1322;--cd:#131d33;--ln:#26344f;--tx:#eef2f8;--mu:#97a5bd;--ac:#22d3ee;--vi:#a78bfa;--ok:#4ade80;--er:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--ln)}
+h1{margin:0;font:600 20px Georgia,"Times New Roman",serif;letter-spacing:.5px}h1 span{color:var(--ac)}
+h2{font:600 18px Georgia,serif;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px;color:var(--ac)}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#0e172a;border:1px solid var(--ln);border-radius:6px;padding:7px 11px}
+button{cursor:pointer;display:inline-flex;gap:6px;align-items:center}button:hover{border-color:var(--ac)}
+button.on,button.pri{background:var(--ac);color:#04222a;border-color:var(--ac);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--vi);outline-offset:1px}
+main{max-width:1100px;margin:0 auto;padding:6px 20px 40px}section{display:none}section.on{display:block}
+.cd{background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row>input[type=text]{flex:1;min-width:180px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.k{background:#0e172a;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;overflow:hidden}.k small{display:block;color:var(--mu)}.k b{word-break:break-all;font-weight:600}
+.er{color:var(--er);min-height:1.3em}.mu{color:var(--mu)}.note{border-inline-start:3px solid var(--vi);padding:4px 12px;color:var(--mu);margin:10px 0}
+.ch{position:relative;touch-action:pan-y;user-select:none}.ch svg{width:100%;height:auto;display:block}.tip{position:absolute;top:6px;inset-inline-start:64px;background:#0b1220cc;border:1px solid var(--ln);border-radius:6px;padding:3px 8px;font-size:12px;pointer-events:none}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:start;word-break:break-all}.sc{overflow-x:auto}
+svg text{fill:var(--mu);font-size:11px}svg .grid{stroke:var(--ln);stroke-width:.6}
+.ex button{padding:4px 9px}.ok{color:var(--ok)}.bad{color:var(--er)}
+progress{width:200px;accent-color:var(--ac)}code{font-family:Consolas,monospace;color:var(--vi)}
+@media(max-width:600px){main,nav,header{padding-inline:12px}}
+@media(prefers-reduced-motion:no-preference){button{transition:border-color .15s}}
+</style></head><body>
+<header><h1>COLLATZ <span>LAB</span></h1><button id="lg" aria-label="language"></button></header>
+<nav id="nv"></nav>
+<main>
+<section id="s-sim" class="on">
+ <div class="cd"><h2 data-i="sim"></h2>
+  <div class="row"><input type="text" id="n" inputmode="numeric" autocomplete="off" aria-label="n"><button class="pri" id="go" data-i="start"></button><button id="an" data-i="anim"></button><button id="cl" data-i="clear"></button></div>
+  <div class="row ex mu"><span data-i="ex"></span><span id="exs"></span></div><div class="er" id="er"></div>
+  <div class="row" id="ctl" hidden>
+   <button id="pp"></button><button id="pv" aria-label="prev"></button><button id="nx" aria-label="next"></button><button id="rs" aria-label="restart"></button>
+   <label class="mu"><span data-i="spd"></span> <input type="range" id="sp" min="1" max="60" value="12"></label><b id="cur"></b></div></div>
+ <div id="res" hidden>
+  <div class="cd"><div class="g" id="st"></div></div>
+  <div class="cd"><div class="row"><h2 data-i="ch"></h2><label><input type="checkbox" id="lgs"> <span data-i="log"></span></label><button id="zr" data-i="zr"></button></div><div class="mu" data-i="zh"></div><div class="ch" id="c1"></div></div>
+  <div class="cd"><h2 data-i="seq"></h2><div class="row"><button id="pg0">&lt;</button><span id="pgi"></span><button id="pg1">&gt;</button></div><div class="sc"><table id="tb"></table></div></div>
+ </div>
+</section>
+<section id="s-rng"><div class="cd"><h2 data-i="range"></h2>
+ <div class="row"><label>From <input type="text" id="ra" value="1" inputmode="numeric" size="12"></label><label>To <input type="text" id="rb" value="1000" inputmode="numeric" size="12"></label><button class="pri" id="rg" data-i="run"></button><button id="rx" data-i="csv"></button><progress id="pr" value="0" max="1" hidden></progress></div>
+ <div class="mu" data-i="lim"></div><div class="er" id="re"></div></div>
+ <div id="rr" hidden><div class="cd"><div class="g" id="rst"></div></div>
+ <div class="cd"><div class="row"><label><input type="checkbox" id="rlg" checked> <span data-i="log"></span></label><select id="so"></select></div>
+ <h3 data-i="c_ns"></h3><div class="ch" id="rc1"></div><h3 data-i="c_np"></h3><div class="ch" id="rc2"></div><h3 data-i="c_ds"></h3><div class="ch" id="rc3"></div></div>
+ <div class="cd"><div class="sc"><table id="rt"></table></div></div></div></section>
+<section id="s-cmp"><div class="cd"><h2 data-i="cmp"></h2><div class="row"><input type="text" id="cn" value="27, 97, 871, 6171"><button class="pri" id="cg" data-i="run"></button><label><input type="checkbox" id="clg" checked> <span data-i="log"></span></label></div><div class="er" id="ce"></div>
+ <div class="ch" id="cc"></div><div class="sc"><table id="ct"></table></div></div></section>
+<section id="s-pat"><div class="cd"><h2 data-i="pat"></h2><div class="note" data-i="exp"></div><div id="pb"></div></div></section>
+<section id="s-nb"><div class="cd"><h2 data-i="nb"></h2>
+ <div class="row"><input type="text" id="nt" data-ph="title"><select id="nk"><option value="number"></option><option value="range"></option></select></div>
+ <textarea id="no" rows="3" style="width:100%" data-ph="obs"></textarea>
+ <div class="row"><button class="pri" id="ns" data-i="save"></button><button id="ej" data-i="ej"></button><button id="ec" data-i="csv"></button><label class="mu"><span data-i="imp"></span> <input type="file" id="im" accept=".json"></label></div><div class="er" id="ne"></div></div>
+ <div id="nl"></div></section>
+<section id="s-lrn"><div class="cd" id="ed"></div><div class="cd"><h2 data-i="tests"></h2><button id="tr" class="pri" data-i="run"></button><div id="to"></div></div></section>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const L={en:{sim:"Simulation",range:"Collatz Range Explorer",cmp:"Comparison",pat:"Pattern Explorer",nb:"My Experiments",lrn:"Learn",start:"Start simulation",anim:"Animate",clear:"Clear",ex:"Examples:",spd:"Speed",ch:"Sequence chart",log:"Log scale",zr:"Reset zoom",zh:"Wheel / pinch to zoom, drag to pan, hover for exact values.",seq:"Sequence",run:"Run",csv:"Export CSV",lim:"Up to 200,000 integers per run. Calculated in a Web Worker.",c_ns:"Starting number vs stopping time (evenly sampled to 1,500 points)",c_np:"Starting number vs peak value (evenly sampled)",c_ds:"Distribution of stopping times",exp:"Exploratory observations about the tested data only. They are not proofs and not laws.",save:"Save experiment",ej:"Export JSON",imp:"Import JSON",tests:"Automated mathematical tests",play:"Play",pause:"Pause",resume:"Resume",step:"Step",
+e0:"Enter a positive integer.",e1:"Zero is not allowed. Enter an integer of 1 or more.",e2:"Negative numbers are not allowed.",e3:"Decimals are not allowed. Enter a whole number.",e4:"Digits only, please.",
+s_start:"Starting number",s_steps:"Total stopping time",s_max:"Maximum value",s_ratio:"Max / start (truncated to 4 decimals)",s_ms:"Maximum value step",s_odd:"Odd terms",s_even:"Even terms",s_len:"Sequence length",s_fin:"Final value",s_stat:"Status",s_oe:"Odd to even transitions",s_ee:"Even to even transitions",s_run:"Longest run of consecutive halvings",reached:"Reached 1 (experimental check for this number only, not a proof of the conjecture)",nr:"Did not reach 1 within the step limit",
+r_tot:"Numbers tested",r_ms:"Maximum stopping time",r_msn:"Number with max stopping time",r_pk:"Largest peak",r_pkn:"Number with largest peak",r_av:"Average stopping time",r_md:"Median stopping time",r_ok:"Reached 1",
+o1:"Highest stopping time",o2:"Lowest stopping time",o3:"Highest peak",o4:"Lowest peak",n:"Number",peak:"Peak",steps:"Steps",ratio:"Peak / start",len:"Length",view:"Inspect",
+pa:"Odd and even terms",pb:"Growth and decline",pc:"Record stopping times in the tested range",pd:"Largest peak / start ratios in the tested range",pe:"Binary representation",pf:"Consecutive halvings",nor:"Run the Range Explorer first.",nos:"Run a simulation first.",ups:"Rising steps (3n+1)",downs:"Falling steps (n/2)",fd:"First step below the starting number",from:"From step",
+title:"Title",obs:"Your mathematical observation",save0:"Add a title first.",none:"No saved experiments yet.",open:"Open",del:"Delete",impok:"Imported",impbad:"Skipped invalid items",type:"Number",tn:"Tested number",tr:"Tested range",
+pass:"passed",all:"all tests passed"},
+ar:{sim:"المحاكاة",range:"مستكشف نطاق كولاتز",cmp:"المقارنة",pat:"مستكشف الأنماط",nb:"تجاربي",lrn:"تعلّم",start:"ابدأ المحاكاة",anim:"تحريك",clear:"مسح",ex:"أمثلة:",spd:"السرعة",ch:"مخطط المتتالية",log:"مقياس لوغاريتمي",zr:"إعادة التكبير",zh:"عجلة الفأرة أو القرص للتكبير، اسحب للتحريك، مرّر للقيم الدقيقة.",seq:"المتتالية",run:"تشغيل",csv:"تصدير CSV",lim:"حتى 200,000 عدد في كل تشغيل. تُحسب داخل Web Worker.",c_ns:"العدد الابتدائي مقابل زمن التوقف (عينة منتظمة 1,500 نقطة)",c_np:"العدد الابتدائي مقابل القيمة القصوى (عينة منتظمة)",c_ds:"توزيع أزمنة التوقف",exp:"ملاحظات استكشافية عن البيانات المختبَرة فقط. ليست براهين وليست قوانين.",save:"احفظ التجربة",ej:"تصدير JSON",imp:"استيراد JSON",tests:"اختبارات رياضية آلية",play:"تشغيل",pause:"إيقاف مؤقت",resume:"استئناف",step:"الخطوة",
+e0:"أدخل عددًا صحيحًا موجبًا.",e1:"الصفر غير مسموح. أدخل عددًا صحيحًا 1 أو أكثر.",e2:"الأعداد السالبة غير مسموحة.",e3:"الكسور العشرية غير مسموحة. أدخل عددًا صحيحًا.",e4:"أرقام فقط من فضلك.",
+s_start:"العدد الابتدائي",s_steps:"زمن التوقف الكلي",s_max:"القيمة القصوى",s_ratio:"القصوى / الابتدائي (مقتطعة إلى 4 منازل)",s_ms:"خطوة القيمة القصوى",s_odd:"الحدود الفردية",s_even:"الحدود الزوجية",s_len:"طول المتتالية",s_fin:"القيمة النهائية",s_stat:"الحالة",s_oe:"انتقالات فردي إلى زوجي",s_ee:"انتقالات زوجي إلى زوجي",s_run:"أطول سلسلة قسمات متتالية",reached:"وصل إلى 1 (تحقق تجريبي لهذا العدد فقط، وليس برهانًا للحدسية)",nr:"لم يصل إلى 1 ضمن حد الخطوات",
+r_tot:"الأعداد المختبَرة",r_ms:"أقصى زمن توقف",r_msn:"العدد ذو أقصى زمن توقف",r_pk:"أكبر قمة",r_pkn:"العدد ذو أكبر قمة",r_av:"متوسط زمن التوقف",r_md:"وسيط زمن التوقف",r_ok:"وصلت إلى 1",
+o1:"أعلى زمن توقف",o2:"أدنى زمن توقف",o3:"أعلى قمة",o4:"أدنى قمة",n:"العدد",peak:"القمة",steps:"الخطوات",ratio:"القمة / الابتدائي",len:"الطول",view:"فحص",
+pa:"الحدود الفردية والزوجية",pb:"النمو والتناقص",pc:"أزمنة التوقف القياسية في النطاق المختبَر",pd:"أكبر نسب القمة / الابتدائي في النطاق المختبَر",pe:"التمثيل الثنائي",pf:"القسمات المتتالية على 2",nor:"شغّل مستكشف النطاق أولًا.",nos:"شغّل محاكاة أولًا.",ups:"خطوات صاعدة (3n+1)",downs:"خطوات هابطة (n/2)",fd:"أول خطوة تحت العدد الابتدائي",from:"من الخطوة",
+title:"العنوان",obs:"ملاحظتك الرياضية",save0:"أضف عنوانًا أولًا.",none:"لا توجد تجارب محفوظة بعد.",open:"فتح",del:"حذف",impok:"تم استيراد",impbad:"عناصر غير صالحة تم تجاهلها",type:"عدد",tn:"عدد مختبَر",tr:"نطاق مختبَر",
+pass:"نجح",all:"نجحت كل الاختبارات"}};
+const EDU={en:[["What is the Collatz Conjecture?","Take any positive integer n. If n is even, halve it. If n is odd, replace it with 3n + 1. The conjecture says every starting number eventually reaches 1. It is unproven (conjecture)."],["Who introduced it?","Lothar Collatz posed it around 1937. It is also called the 3n + 1 problem, Syracuse problem, or Ulam problem."],["How does the algorithm work?","C(n) = n/2 for even n and C(n) = 3n + 1 for odd n. Example: 7 → 22 → 11 → 34 → 17 → 52 → 26 → 13 → 40 → 20 → 10 → 5 → 16 → 8 → 4 → 2 → 1 (16 steps)."],["Why is it interesting?","The rule is trivial, yet sequences rise and fall erratically and no one has proved or refuted the claim. Paul Erdős is reported to have said mathematics may not be ready for such problems."],["Stopping time","Here, total stopping time is the number of transitions needed to reach 1 (a sequence of k+1 elements has k steps). Many texts instead define stopping time as the first step where the value falls below the start."],["Maximum excursion","The highest value reached along the sequence. 27 needs 111 steps and peaks at 9,232."],["Why testing is not proof","Computers have checked every start up to about 2^68 and all reached 1 (established computation). A finite check cannot rule out a counterexample beyond it. Tao (2019) proved that almost all orbits attain almost bounded values, which is partial progress and not a proof."],["What remains unknown","Whether some start diverges to infinity, and whether a cycle other than 4 → 2 → 1 exists. Both questions are open. Statistics in this lab are observations, not laws."]],
+ar:[["ما هي حدسية كولاتز؟","خذ أي عدد صحيح موجب n. إن كان زوجيًا اقسمه على 2، وإن كان فرديًا استبدله بـ 3n + 1. تقول الحدسية إن كل عدد يصل في النهاية إلى 1. لم تُبرهن بعد (حدسية)."],["من طرحها؟","طرحها لوثار كولاتز نحو عام 1937. تُسمى أيضًا مسألة 3n + 1 أو مسألة سيراكيوز أو مسألة أولام."],["كيف تعمل الخوارزمية؟","C(n) = n/2 للزوجي و C(n) = 3n + 1 للفردي. مثال: 7 ← 22 ← 11 ← 34 ← 17 ← 52 ← 26 ← 13 ← 40 ← 20 ← 10 ← 5 ← 16 ← 8 ← 4 ← 2 ← 1 (16 خطوة)."],["لماذا هي مثيرة؟","القاعدة بسيطة جدًا، لكن المتتاليات تصعد وتهبط بلا انتظام ولم يبرهن أحد الحدسية أو ينقضها."],["زمن التوقف","هنا زمن التوقف الكلي هو عدد الانتقالات اللازمة للوصول إلى 1 (متتالية من k+1 عنصرًا لها k خطوة). بعض المراجع تعرّفه بأول خطوة تقع فيها القيمة تحت العدد الابتدائي."],["أقصى انحراف","أعلى قيمة تبلغها المتتالية. العدد 27 يحتاج 111 خطوة وقمته 9,232."],["لماذا لا يكفي الاختبار؟","فُحصت كل الأعداد حتى نحو 2^68 ووصلت جميعها إلى 1 (حساب مثبت). لكن الفحص المحدود لا ينفي وجود مثال مضاد أبعد. أثبت تاو (2019) أن معظم المدارات تبلغ قيمًا شبه محدودة، وهذا تقدم جزئي وليس برهانًا."],["ما المجهول؟","هل يوجد عدد يتباعد إلى ما لا نهاية، وهل توجد دورة غير 4 ← 2 ← 1. السؤالان مفتوحان. إحصاءات المختبر ملاحظات وليست قوانين."]]};
+let lang=localStorage.getItem("cl.lang")||"en";const t=k=>L[lang][k]||L.en[k]||k;
+const F=v=>v.toLocaleString("en-US");
+/* ---------- math engine (BigInt) ---------- */
+const CAP=2000000;
+function sim(n){const s=[n];let x=n;while(x!==1n&&s.length<=CAP){x=x&1n?3n*x+1n:x/2n;s.push(x)}
+ let m=s[0],mi=0,o=0,e=0,oe=0,ee=0,r=0,br=0;
+ s.forEach((v,i)=>{if(v>m){m=v;mi=i}const ev=!(v&1n);if(ev){e++;r++;if(r>br)br=r}else{o++;r=0}
+  if(i<s.length-1){const ne=!(s[i+1]&1n);if(!ev&&ne)oe++;if(ev&&ne)ee++}});
+ return{n,s,steps:s.length-1,m,mi,o,e,oe,ee,br,ok:x===1n}}
+const st=n=>{let x=n,c=0,m=n;while(x!==1n&&c<1000000){x=x&1n?3n*x+1n:x/2n;c++;if(x>m)m=x}return[c,m,x===1n]};
+const ratio=(m,n)=>{const s=(m*10000n/n).toString().padStart(5,"0");return F(BigInt(s.slice(0,-4)))+"."+s.slice(-4)};
+const lg=v=>{const q=v.toString(),k=Math.min(15,q.length);return q.length-k+Math.log10(Number(q.slice(0,k)))};
+function parse(raw){let s=String(raw).trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+ if(!s)return{e:"e0"};if(s[0]==="-")return{e:"e2"};if(/[.,٫]/.test(s))return{e:"e3"};if(!/^\d+$/.test(s))return{e:"e4"};
+ const v=BigInt(s);return v===0n?{e:"e1"}:{v}}
+/* ---------- chart (SVG, zoom/pan/hover) ---------- */
+function chart(h,S,o){h._S=S;h._o=o||{};if(!h._init){h._init=1;h.dataset.z="";
+ const X=e=>{const r=h.querySelector("svg").getBoundingClientRect();return(e.clientX-r.left)/r.width*760};
+ h.addEventListener("wheel",e=>{if(!h._g)return;e.preventDefault();const[a,c]=h._z||h._d,p=h._g.inv(X(e)),f=e.deltaY<0?.8:1.25;let na=p-(p-a)*f,nc=p+(c-p)*f;if(nc-na<2)return;h._z=[Math.max(h._d[0],na),Math.min(h._d[1],nc)];rc(h)},{passive:false});
+ h.addEventListener("pointerdown",e=>{h._dr=[X(e),h._z||h._d]});h.addEventListener("pointerup",()=>h._dr=null);h.addEventListener("pointerleave",()=>{h._dr=null;const q=h.querySelector(".tip");if(q)q.hidden=true});
+ h.addEventListener("dblclick",()=>{h._z=null;rc(h)});
+ h.addEventListener("pointermove",e=>{if(!h._g)return;const x=X(e);
+  if(h._dr){const[a,c]=h._dr[1],d=(x-h._dr[0])/(760-68)*(c-a);let na=a-d,nc=c-d;if(na<h._d[0]){nc+=h._d[0]-na;na=h._d[0]}if(nc>h._d[1]){na-=nc-h._d[1];nc=h._d[1]}h._z=[Math.max(h._d[0],na),nc];rc(h);return}
+  const p=h._g.inv(x);let b=null,bd=1e99;h._S.forEach(s=>s.p.forEach(q=>{const d=Math.abs(q[0]-p);if(d<bd){bd=d;b=[s,q]}}));
+  const q=h.querySelector(".tip");if(b){q.hidden=false;q.textContent=(b[0].name?b[0].name+": ":"")+"x="+b[1][0]+"  y="+F(b[1][1])}})}
+ if(!o||o.reset!==false)h._z=null;rc(h)}
+function rc(h){const S=h._S,o=h._o,W=760,H=320,l=58,r=10,tp=10,b=26;
+ let a=1e99,c=-1e99;S.forEach(s=>s.p.forEach(q=>{if(q[0]<a)a=q[0];if(q[0]>c)c=q[0]}));if(!isFinite(a)){h.innerHTML="";return}if(a===c)c=a+1;h._d=[a,c];
+ const z=h._z||[a,c];const Y=v=>o.log?lg(v):Number(v);let y0=o.log?0:0,y1=1;
+ S.forEach(s=>s.p.forEach(q=>{if(q[0]>=z[0]&&q[0]<=z[1]){const y=Y(q[1]);if(y>y1)y1=y}}));if(!isFinite(y1))y1=1;
+ const sx=x=>l+(x-z[0])/((z[1]-z[0])||1)*(W-l-r),sy=y=>H-b-(y-y0)/((y1-y0)||1)*(H-b-tp);
+ h._g={inv:px=>z[0]+(px-l)/(W-l-r)*(z[1]-z[0])};
+ let g="";for(let i=0;i<=4;i++){const y=y0+(y1-y0)*i/4,py=sy(y),x=z[0]+(z[1]-z[0])*i/4;
+  g+=`<line class="grid" x1="${l}" x2="${W-r}" y1="${py}" y2="${py}"/><text x="${l-4}" y="${py+4}" text-anchor="end">${o.log?"10^"+y.toFixed(1):(+y.toPrecision(3)).toExponential(1).replace("e+0","")}</text><text x="${sx(x)}" y="${H-8}" text-anchor="middle">${Math.round(x)}</text>`}
+ let p="";S.forEach(s=>{const v=s.p.filter(q=>q[0]>=z[0]-1&&q[0]<=z[1]+1);
+  if(s.dots)p+=v.map(q=>`<circle cx="${sx(q[0]).toFixed(1)}" cy="${sy(Y(q[1])).toFixed(1)}" r="1.8" fill="${s.c}"/>`).join("");
+  else p+=`<polyline fill="none" stroke="${s.c}" stroke-width="1.6" points="${v.map(q=>sx(q[0]).toFixed(1)+","+sy(Y(q[1])).toFixed(1)).join(" ")}"/>`});
+ (o.mark||[]).forEach(m=>{if(m[0]>=z[0]&&m[0]<=z[1])p+=`<circle cx="${sx(m[0])}" cy="${sy(Y(m[1]))}" r="5" fill="${m[2]}" stroke="#fff"/><text x="${sx(m[0])+7}" y="${sy(Y(m[1]))-7}" style="fill:${m[2]}">${m[3]}</text>`});
+ const lead=S.length>1?`<g>${S.map((s,i)=>`<text x="${l+8+i*90}" y="${tp+10}" style="fill:${s.c}">${s.name}</text>`).join("")}</g>`:"";
+ h.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}${p}${lead}</svg><div class="tip" hidden></div>`}
+function bars(h,vals,labs,col){const W=760,H=240,l=40,mx=Math.max(1,...vals),w=(W-l-8)/Math.max(vals.length,1);
+ h.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${vals.map((v,i)=>`<rect x="${l+i*w+1}" y="${H-24-v/mx*(H-40)}" width="${Math.max(w-2,1)}" height="${v/mx*(H-40)}" fill="${col}"><title>${labs[i]}: ${v}</title></rect>`).join("")}<text x="2" y="14">${mx}</text><text x="${l}" y="${H-8}">${labs[0]||""}</text><text x="${W-8}" y="${H-8}" text-anchor="end">${labs[labs.length-1]||""}</text></svg>`}
+const IC={play:"M7 4l13 8-13 8z",pause:"M6 4h4v16H6zM14 4h4v16h-4z",prev:"M18 4v16L6 12zM4 4h2v16H4z",next:"M6 4v16l12-8zM18 4h2v16h-2z",rs:"M12 5V1L7 6l5 5V7a5 5 0 11-5 5H5a7 7 0 107-7z"};
+const ic=k=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="${IC[k]}"/></svg>`;
+/* ---------- UI state ---------- */
+let R=null,idx=0,tm=null,page=0,RR=null,rowsSorted=null;
+const dl=(name,txt,type)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)};
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+ $("#lg").textContent=lang==="en"?"العربية":"English";
+ $("#nv").innerHTML=[["sim","sim"],["rng","range"],["cmp","cmp"],["pat","pat"],["nb","nb"],["lrn","lrn"]].map(([a,k])=>`<button data-t="${a}" class="${$("#s-"+a).classList.contains("on")?"on":""}">${t(k)}</button>`).join("");
+ $$("#nv button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+ $("#ed").innerHTML=EDU[lang].map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join("");
+ $("#so").innerHTML=["o1","o2","o3","o4"].map((k,i)=>`<option value="${i}">${t(k)}</option>`).join("");
+ $("#nk").innerHTML=`<option value="number">${t("tn")}</option><option value="range">${t("tr")}</option>`;
+ ctlLabel();if(R)renderSim();if(RR)renderRange();pats();nbl()}
+function show(id){$$("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));$$("#nv button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));if(id==="pat")pats()}
+function ctlLabel(){const run=!!tm;$("#pp").innerHTML=ic(run?"pause":"play")+" "+t(run?"pause":(idx>0&&R&&idx<R.s.length-1?"resume":"play"));
+ $("#pv").innerHTML=ic("prev");$("#nx").innerHTML=ic("next");$("#rs").innerHTML=ic("rs")}
+function run(animate){const p=parse($("#n").value);$("#er").textContent=p.e?t(p.e):"";if(p.e)return;
+ stop();R=sim(p.v);page=0;idx=animate?0:R.s.length-1;$("#res").hidden=false;$("#ctl").hidden=!animate;renderSim();pats();if(animate)play()}
+function renderSim(){const r=R,k=(a,b)=>`<div class="k"><small>${a}</small><b>${b}</b></div>`;
+ $("#st").innerHTML=k(t("s_start"),F(r.n))+k(t("s_steps"),F(BigInt(r.steps)))+k(t("s_max"),F(r.m))+k(t("s_ratio"),ratio(r.m,r.n))+k(t("s_ms"),r.mi)+k(t("s_odd"),r.o)+k(t("s_even"),r.e)+k(t("s_len"),r.s.length)+k(t("s_fin"),F(r.s[r.s.length-1]))+k(t("s_oe"),r.oe)+k(t("s_ee"),r.ee)+k(t("s_run"),r.br)+`<div class="k" style="grid-column:1/-1"><small>${t("s_stat")}</small><b class="${r.ok?"ok":"bad"}">${t(r.ok?"reached":"nr")}</b></div>`;
+ const anim=!$("#ctl").hidden,mk=[[0,r.s[0],"#fff",F(r.s[0])],[r.mi,r.m,"#a78bfa",F(r.m)],[r.s.length-1,r.s[r.s.length-1],"#4ade80","1"]];
+ if(anim)mk.push([idx,r.s[idx],"#fbbf24",""]);
+ chart($("#c1"),[{c:"#22d3ee",p:r.s.map((v,i)=>[i,v])}],{log:$("#lgs").checked,mark:mk,reset:false});
+ $("#cur").textContent=anim?`${t("step")} ${idx} / ${r.steps}: ${F(r.s[idx])}`:"";
+ const P=100,tot=Math.ceil(r.s.length/P);page=Math.min(page,tot-1);$("#pgi").textContent=`${page+1} / ${tot}`;
+ $("#tb").innerHTML=`<tr><th>${t("step")}</th><th>${t("n")}</th><th>x → </th></tr>`+r.s.slice(page*P,page*P+P).map((v,i)=>`<tr><td>${page*P+i}</td><td>${F(v)}</td><td>${page*P+i===r.steps?"":v&1n?"3n+1":"n/2"}</td></tr>`).join("")}
+function stop(){clearInterval(tm);tm=null;ctlLabel()}
+function play(){if(!R)return;if(idx>=R.s.length-1)idx=0;clearInterval(tm);tm=setInterval(()=>{if(idx>=R.s.length-1){stop();return}idx++;renderSim()},Math.round(1000/$("#sp").value));ctlLabel();renderSim()}
+function seek(d){stop();idx=Math.max(0,Math.min(R.s.length-1,idx+d));renderSim();ctlLabel()}
+/* ---------- range explorer (Web Worker) ---------- */
+let worker=null;
+function runRange(){const a=parse($("#ra").value),b=parse($("#rb").value);const e=a.e||b.e;$("#re").textContent=e?t(e):"";if(e)return;
+ if(b.v<a.v){$("#re").textContent="To must be ≥ From.";return}if(b.v-a.v>=200000n){$("#re").textContent=t("lim");return}
+ if(worker)worker.terminate();$("#pr").hidden=false;$("#pr").max=Number(b.v-a.v)+1;$("#pr").value=0;
+ const src=`const st=${st.toString()};onmessage=e=>{const[a,b]=e.data,o=[];let i=0;for(let n=a;n<=b;n++){o.push(st(n).concat([n]));if(++i%3000===0)postMessage({p:i})}postMessage({d:o})}`;
+ worker=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));
+ worker.onmessage=ev=>{if(ev.data.p){$("#pr").value=ev.data.p;return}$("#pr").hidden=true;
+  RR={a:a.v,b:b.v,rows:ev.data.d.map(x=>({n:x[3],s:x[0],m:x[1],ok:x[2]}))};worker.terminate();worker=null;rowsSorted=null;renderRange();pats()};
+ worker.onerror=()=>{$("#re").textContent="Worker error";$("#pr").hidden=true};worker.postMessage([a.v,b.v])}
+function rangeStats(){const rw=RR.rows,N=rw.length;let ms=rw[0],mp=rw[0],sum=0;rw.forEach(r=>{if(r.s>ms.s)ms=r;if(r.m>mp.m)mp=r;sum+=r.s});
+ const ss=rw.map(r=>r.s).sort((x,y)=>x-y),md=N%2?ss[(N-1)/2]:(ss[N/2-1]+ss[N/2])/2;return{N,ms,mp,av:(sum/N).toFixed(3),md,ok:rw.filter(r=>r.ok).length,ss}}
+function renderRange(){$("#rr").hidden=false;const S=rangeStats(),k=(a,b)=>`<div class="k"><small>${a}</small><b>${b}</b></div>`;
+ $("#rst").innerHTML=k(t("r_tot"),S.N)+k(t("r_ms"),S.ms.s)+k(t("r_msn"),F(S.ms.n))+k(t("r_pk"),F(S.mp.m))+k(t("r_pkn"),F(S.mp.n))+k(t("r_av"),S.av)+k(t("r_md"),S.md)+k(t("r_ok"),S.ok+" / "+S.N);
+ const rw=RR.rows,step=Math.max(1,Math.ceil(rw.length/1500)),smp=rw.filter((_,i)=>i%step===0),x=r=>Number(r.n-RR.a);
+ chart($("#rc1"),[{c:"#22d3ee",dots:1,p:smp.map(r=>[x(r),BigInt(r.s)])}],{});
+ chart($("#rc2"),[{c:"#a78bfa",dots:1,p:smp.map(r=>[x(r),r.m])}],{log:$("#rlg").checked});
+ const w=Math.max(1,Math.ceil((S.ms.s+1)/40)),bins=Array(Math.floor(S.ms.s/w)+1).fill(0);S.ss.forEach(v=>bins[Math.floor(v/w)]++);
+ bars($("#rc3"),bins,bins.map((_,i)=>i*w+"–"+(i*w+w-1)),"#22d3ee");
+ const c=+$("#so").value,cmp=[(p,q)=>q.s-p.s,(p,q)=>p.s-q.s,(p,q)=>p.m>q.m?-1:p.m<q.m?1:0,(p,q)=>p.m>q.m?1:p.m<q.m?-1:0][c];
+ $("#rt").innerHTML=`<tr><th>${t("n")}</th><th>${t("steps")}</th><th>${t("peak")}</th></tr>`+[...rw].sort(cmp).slice(0,25).map(r=>`<tr><td>${F(r.n)}</td><td>${r.s}</td><td>${F(r.m)}</td></tr>`).join("")}
+/* ---------- comparison ---------- */
+const COL=["#22d3ee","#a78bfa","#fbbf24","#4ade80","#f472b6","#fb923c"];let CM=[];
+function runCmp(){const parts=$("#cn").value.split(/[,\s;،]+/).filter(Boolean);if(!parts.length){$("#ce").textContent=t("e0");return}
+ const res=[];for(const q of parts){const p=parse(q);if(p.e){$("#ce").textContent=q+": "+t(p.e);return}res.push(sim(p.v))}$("#ce").textContent="";CM=res;rcmp()}
+function rcmp(){if(!CM.length)return;chart($("#cc"),CM.map((r,i)=>({name:F(r.n),c:COL[i%6],p:r.s.map((v,j)=>[j,v])})),{log:$("#clg").checked});
+ $("#ct").innerHTML=`<tr><th>${t("n")}</th><th>${t("steps")}</th><th>${t("peak")}</th><th>${t("len")}</th><th>${t("ratio")}</th><th></th></tr>`+CM.map((r,i)=>`<tr><td>${F(r.n)}</td><td>${r.steps}</td><td>${F(r.m)}</td><td>${r.s.length}</td><td>${ratio(r.m,r.n)}</td><td><button data-v="${i}">${t("view")}</button></td></tr>`).join("");
+ $$("#ct [data-v]").forEach(b=>b.onclick=()=>{$("#n").value=CM[b.dataset.v].n.toString();run(false);show("sim")})}
+/* ---------- patterns ---------- */
+function pats(){const o=[],bn=(a,b)=>`<div class="k"><small>${a}</small><b>${b}</b></div>`;
+ if(R){const r=R,s=r.s;let up=0;s.forEach((v,i)=>{if(i<s.length-1&&s[i+1]>v)up++});const fd=s.findIndex(v=>v<s[0]);
+  const runs=[];let c=0;s.forEach((v,i)=>{if(!(v&1n)&&i<s.length-1){c++}else{if(c>=2)runs.push([i-c,c]);c=0}});if(c>=2)runs.push([s.length-1-c,c]);
+  const from=Math.min(+($("#bf")?$("#bf").value:0)||0,s.length-1);
+  o.push(`<h3>${t("pa")}</h3><div class="g">${bn(t("s_odd"),r.o+" ("+(r.o*1000/s.length/10).toFixed(1)+"%)")}${bn(t("s_even"),r.e+" ("+(r.e*1000/s.length/10).toFixed(1)+"%)")}</div>`,
+  `<h3>${t("pb")}</h3><div class="g">${bn(t("ups"),up)}${bn(t("downs"),r.steps-up)}${bn(t("fd"),fd<0?"—":fd)}</div>`,
+  `<h3>${t("pe")}</h3><label class="mu">${t("from")} <input type="number" id="bf" min="0" value="${from}" style="width:90px"></label><div class="sc"><table><tr><th>${t("step")}</th><th>${t("n")}</th><th>bin</th></tr>${s.slice(from,from+20).map((v,i)=>`<tr><td>${from+i}</td><td>${F(v)}</td><td><code>${v.toString(2)}</code></td></tr>`).join("")}</table></div>`,
+  `<h3>${t("pf")}</h3><div class="ch" id="hv"></div><div class="mu">${runs.length?"max "+Math.max(...runs.map(q=>q[1]))+" ("+runs.length+")":"—"}</div>`);
+  setTimeout(()=>{if($("#hv"))bars($("#hv"),runs.map(q=>q[1]),runs.map(q=>"@"+q[0]),"#a78bfa");if($("#bf"))$("#bf").onchange=pats},0)}
+ else o.push(`<p class="mu">${t("nos")}</p>`);
+ if(RR){const rec=[];let best=-1;[...RR.rows].sort((p,q)=>p.n<q.n?-1:1).forEach(r=>{if(r.s>best){best=r.s;rec.push(r)}});
+  const top=RR.rows.map(r=>({r,q:r.m*10000n/r.n})).sort((p,q)=>p.q>q.q?-1:1).slice(0,5);
+  o.push(`<h3>${t("pc")}</h3><div class="sc"><table>${rec.slice(-12).map(r=>`<tr><td>${F(r.n)}</td><td>${r.s}</td></tr>`).join("")}</table></div>`,
+  `<h3>${t("pd")}</h3><div class="sc"><table>${top.map(x=>`<tr><td>${F(x.r.n)}</td><td>${ratio(x.r.m,x.r.n)}</td></tr>`).join("")}</table></div>`)}
+ else o.push(`<h3>${t("pc")}</h3><p class="mu">${t("nor")}</p>`);
+ $("#pb").innerHTML=o.join("")}
+/* ---------- notebook ---------- */
+const K="collatzlab.experiments",load=()=>{try{const a=JSON.parse(localStorage.getItem(K)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+const put=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(e){$("#ne").textContent="Storage unavailable"}};
+function validExp(x){return x&&typeof x==="object"&&typeof x.id==="string"&&typeof x.title==="string"&&typeof x.note==="string"&&(x.type==="number"||x.type==="range")&&typeof x.input==="string"&&(x.type==="number"?/^[1-9]\d*$/.test(x.input):/^[1-9]\d*-[1-9]\d*$/.test(x.input))&&x.results&&typeof x.results==="object"&&Object.values(x.results).every(v=>typeof v==="string")}
+function saveExp(){$("#ne").textContent="";const title=$("#nt").value.trim();if(!title){$("#ne").textContent=t("save0");return}
+ const type=$("#nk").value;let input,results;
+ if(type==="number"){if(!R){$("#ne").textContent=t("nos");return}input=R.n.toString();results={steps:""+R.steps,max:R.m.toString(),maxStep:""+R.mi,odd:""+R.o,even:""+R.e,reached:""+R.ok}}
+ else{if(!RR){$("#ne").textContent=t("nor");return}const S=rangeStats();input=RR.a+"-"+RR.b;results={tested:""+S.N,maxSteps:""+S.ms.s,maxStepsN:S.ms.n.toString(),peak:S.mp.m.toString(),peakN:S.mp.n.toString(),avg:S.av,median:""+S.md,reached:""+S.ok}}
+ const a=load();a.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,note:$("#no").value,type,input,results,ts:new Date().toISOString()});put(a);$("#nt").value="";$("#no").value="";nbl()}
+function nbl(){const a=load().filter(validExp);$("#nl").innerHTML=a.length?a.map(x=>`<div class="cd"><b>${x.title.replace(/</g,"&lt;")}</b> <span class="mu">${x.type==="number"?t("tn"):t("tr")}: ${x.input} · ${x.ts.slice(0,10)}</span><p>${x.note.replace(/</g,"&lt;")}</p><div class="mu" style="word-break:break-all">${Object.entries(x.results).map(([k,v])=>k+"="+v.replace(/</g,"")).join(" · ")}</div><div class="row"><button data-o="${x.id}">${t("open")}</button><button data-d="${x.id}">${t("del")}</button></div></div>`).join(""):`<p class="mu">${t("none")}</p>`;
+ $$("[data-d]").forEach(b=>b.onclick=()=>{put(load().filter(x=>x.id!==b.dataset.d));nbl()});
+ $$("[data-o]").forEach(b=>b.onclick=()=>{const x=a.find(y=>y.id===b.dataset.o);if(x.type==="number"){$("#n").value=x.input;run(false);show("sim")}else{const[p,q]=x.input.split("-");$("#ra").value=p;$("#rb").value=q;runRange();show("rng")}})}
+const csvq=v=>'"'+String(v).replace(/"/g,'""')+'"';
+/* ---------- tests ---------- */
+function tests(){const T=[],eq=(n,a,b)=>T.push([n,JSON.stringify(a,(k,v)=>typeof v==="bigint"?v+"n":v)===JSON.stringify(b,(k,v)=>typeof v==="bigint"?v+"n":v)]);
+ eq("n=1 sequence [1], steps 0",[sim(1n).s,sim(1n).steps],[[1n],0]);eq("n=2 [2,1], steps 1",[sim(2n).s,sim(2n).steps],[[2n,1n],1]);
+ eq("n=3 sequence, steps 7",[sim(3n).s,sim(3n).steps],[[3n,10n,5n,16n,8n,4n,2n,1n],7]);
+ eq("n=7 steps 16, max 52",[sim(7n).steps,sim(7n).m],[16,52n]);eq("n=27 steps 111, max 9232",[sim(27n).steps,sim(27n).m],[111,9232n]);
+ let ok=true;[1n,7n,27n,97n,871n,6171n,77031n].forEach(n=>{const r=sim(n);for(let i=0;i<r.s.length-1;i++){const v=r.s[i];if(r.s[i+1]!==(v%2n===0n?v/2n:3n*v+1n))ok=false}if(r.steps!==r.s.length-1||r.s[r.s.length-1]!==1n||r.m!==r.s.reduce((a,b)=>b>a?b:a))ok=false});
+ eq("every transition correct, steps = length-1, max correct, ends at 1",ok,true);
+ const big=18446744073709551617n;eq("BigInt precision: 3n+1 for 2^64+1",sim(big).s[1],55340232221128654852n);
+ eq("2^80 takes exactly 80 steps",sim(2n**80n).steps,80);eq("validation rejects 0, -5, 1.5, empty",[parse("0").e,parse("-5").e,parse("1.5").e,parse("").e],["e1","e2","e3","e0"]);
+ eq("validation keeps huge integers exact",parse("123456789012345678901234567890").v.toString(),"123456789012345678901234567890");
+ return T}
+/* ---------- wire up ---------- */
+$("#exs").innerHTML=[7,27,97,871,6171,77031].map(v=>`<button data-x="${v}">${v}</button>`).join(" ");
+$$("[data-x]").forEach(b=>b.onclick=()=>{$("#n").value=b.dataset.x;run(false)});
+$("#go").onclick=()=>run(false);$("#an").onclick=()=>run(true);$("#n").onkeydown=e=>{if(e.key==="Enter")run(false)};
+$("#cl").onclick=()=>{stop();R=null;$("#n").value="";$("#er").textContent="";$("#res").hidden=true;$("#ctl").hidden=true;pats()};
+$("#pp").onclick=()=>tm?stop():play();$("#pv").onclick=()=>seek(-1);$("#nx").onclick=()=>seek(1);$("#rs").onclick=()=>{stop();idx=0;renderSim();ctlLabel()};
+$("#sp").oninput=()=>{if(tm)play()};$("#lgs").onchange=()=>renderSim();$("#zr").onclick=()=>{$("#c1")._z=null;rc($("#c1"))};
+$("#pg0").onclick=()=>{page=Math.max(0,page-1);renderSim()};$("#pg1").onclick=()=>{page++;renderSim()};
+$("#rg").onclick=runRange;$("#rlg").onchange=()=>RR&&renderRange();$("#so").onchange=()=>RR&&renderRange();
+$("#rx").onclick=()=>{if(!RR){$("#re").textContent=t("nor");return}dl("collatz-range-"+RR.a+"-"+RR.b+".csv","start,stopping_time,peak,reached_1\n"+RR.rows.map(r=>[r.n,r.s,r.m,r.ok].join(",")).join("\n"),"text/csv")};
+$("#cg").onclick=runCmp;$("#clg").onchange=rcmp;$("#ns").onclick=saveExp;
+$("#ej").onclick=()=>dl("collatz-experiments.json",JSON.stringify(load(),null,2),"application/json");
+$("#ec").onclick=()=>dl("collatz-experiments.csv","id,title,type,input,note,timestamp,results\n"+load().map(x=>[x.id,x.title,x.type,x.input,x.note,x.ts,JSON.stringify(x.results)].map(csvq).join(",")).join("\n"),"text/csv");
+$("#im").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(tx=>{let d;try{d=JSON.parse(tx)}catch(x){$("#ne").textContent=t("impbad");return}
+ if(!Array.isArray(d)){$("#ne").textContent=t("impbad");return}const cur=load(),ids=new Set(cur.map(x=>x.id));const good=d.filter(x=>validExp(x)&&!ids.has(x.id));
+ put(good.map(x=>({id:x.id,title:x.title,note:x.note,type:x.type,input:x.input,results:x.results,ts:typeof x.ts==="string"?x.ts:new Date().toISOString()})).concat(cur));$("#ne").textContent=t("impok")+" "+good.length+(d.length-good.length?" · "+t("impbad")+" "+(d.length-good.length):"");e.target.value="";nbl()})};
+$("#tr").onclick=()=>{const T=tests(),f=T.filter(x=>!x[1]).length;$("#to").innerHTML=T.map(x=>`<div class="${x[1]?"ok":"bad"}">${x[1]?"✓":"✗"} ${x[0]}</div>`).join("")+`<p>${f?f+" failed":t("all")+" ("+T.length+")"}</p>`};
+$("#lg").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("cl.lang",lang);applyLang()};
+$("#n").value="27";applyLang();
+</script></body></html>
