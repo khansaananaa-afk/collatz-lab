@@ -25,6 +25,7 @@ svg text{fill:var(--mu);font-size:11px}svg .grid{stroke:var(--ln);stroke-width:.
 progress{width:200px;accent-color:var(--ac)}code{font-family:Consolas,monospace;color:var(--vi)}
 @media(max-width:600px){main,nav,header{padding-inline:12px}}
 @media(prefers-reduced-motion:no-preference){button{transition:border-color .15s}}
+.eq{font-family:Georgia,serif;font-style:italic;font-size:17px;margin:6px 0}tr.adj td{color:var(--ac)}tr.eq td{color:var(--ok);font-weight:600}tr.chg td{color:#fbbf24}.k.ok b{color:var(--ok)}.k.bad b{color:var(--er)}td.ok{color:var(--ok)}td.bad{color:var(--er)}.xp[hidden]{display:none}
 </style></head><body>
 <header><h1>COLLATZ <span>LAB</span></h1><button id="lg" aria-label="language"></button></header>
 <nav id="nv"></nav>
@@ -57,6 +58,7 @@ progress{width:200px;accent-color:var(--ac)}code{font-family:Consolas,monospace;
  <textarea id="no" rows="3" style="width:100%" data-ph="obs"></textarea>
  <div class="row"><button class="pri" id="ns" data-i="save"></button><button id="ej" data-i="ej"></button><button id="ec" data-i="csv"></button><label class="mu"><span data-i="imp"></span> <input type="file" id="im" accept=".json"></label></div><div class="er" id="ne"></div></div>
  <div id="nl"></div></section>
+<section id="s-res"><div class="cd"><h2>Collatz Research Lab · مختبر أبحاث حدسية كولاتز</h2><div class="eq">T(n) = n/2 &nbsp;(n even), &nbsp; T(n) = 3n + 1 &nbsp;(n odd)</div><div class="note" data-i="xdisc"></div><div class="row"><label><span data-i="xms"></span> <input type="number" id="xms" min="10" max="200000" value="10000" style="width:110px"></label></div><div id="xt" class="row"></div></div><div id="xb"></div></section>
 <section id="s-lrn"><div class="cd" id="ed"></div><div class="cd"><h2 data-i="tests"></h2><button id="tr" class="pri" data-i="run"></button><div id="to"></div></div></section>
 </main>
 <script>
@@ -130,12 +132,12 @@ const dl=(name,txt,type)=>{const a=document.createElement("a");a.href=URL.create
 function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
  $("#lg").textContent=lang==="en"?"العربية":"English";
- $("#nv").innerHTML=[["sim","sim"],["rng","range"],["cmp","cmp"],["pat","pat"],["nb","nb"],["lrn","lrn"]].map(([a,k])=>`<button data-t="${a}" class="${$("#s-"+a).classList.contains("on")?"on":""}">${t(k)}</button>`).join("");
+ $("#nv").innerHTML=[["sim","sim"],["rng","range"],["cmp","cmp"],["pat","pat"],["nb","nb"],["res","resn"],["lrn","lrn"]].map(([a,k])=>`<button data-t="${a}" class="${$("#s-"+a).classList.contains("on")?"on":""}">${t(k)}</button>`).join("");
  $$("#nv button").forEach(b=>b.onclick=()=>show(b.dataset.t));
  $("#ed").innerHTML=EDU[lang].map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join("");
  $("#so").innerHTML=["o1","o2","o3","o4"].map((k,i)=>`<option value="${i}">${t(k)}</option>`).join("");
  $("#nk").innerHTML=`<option value="number">${t("tn")}</option><option value="range">${t("tr")}</option>`;
- ctlLabel();if(R)renderSim();if(RR)renderRange();pats();nbl()}
+ ctlLabel();if(R)renderSim();if(RR)renderRange();pats();nbl();rlang()}
 function show(id){$$("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));$$("#nv button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));if(id==="pat")pats()}
 function ctlLabel(){const run=!!tm;$("#pp").innerHTML=ic(run?"pause":"play")+" "+t(run?"pause":(idx>0&&R&&idx<R.s.length-1?"resume":"play"));
  $("#pv").innerHTML=ic("prev");$("#nx").innerHTML=ic("next");$("#rs").innerHTML=ic("rs")}
@@ -239,5 +241,127 @@ $("#im").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(tx=>{
  put(good.map(x=>({id:x.id,title:x.title,note:x.note,type:x.type,input:x.input,results:x.results,ts:typeof x.ts==="string"?x.ts:new Date().toISOString()})).concat(cur));$("#ne").textContent=t("impok")+" "+good.length+(d.length-good.length?" · "+t("impbad")+" "+(d.length-good.length):"");e.target.value="";nbl()})};
 $("#tr").onclick=()=>{const T=tests(),f=T.filter(x=>!x[1]).length;$("#to").innerHTML=T.map(x=>`<div class="${x[1]?"ok":"bad"}">${x[1]?"✓":"✗"} ${x[0]}</div>`).join("")+`<p>${f?f+" failed":t("all")+" ("+T.length+")"}</p>`};
 $("#lg").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("cl.lang",lang);applyLang()};
+/* ===== Collatz Research Lab ===== */
+Object.assign(L.en,{resn:"Research Lab",r1:"Adjacent pair",r2:"Pair rule",r3:"Transition F",r4:"Residue hypothesis",r5:"Range scan",r6:"Path meeting",r7:"Comparison panel",r8:"Research Notes",xms:"Max simulation steps (10 to 200,000)",xra:"Number a",xfrom:"From",xto:"To",xall:"Also test numbers outside the class",yes:"Yes",no:"No",
+xdisc:"Computed results are kept separate from theoretical statements. These experiments neither prove nor disprove the Collatz Conjecture. Every run is added as a new card and earlier runs are kept.",
+c_adj:"B − A = 1 through step",c_chg:"First step where B − A ≠ 1",c_meet:"First synchronous meeting, T^k(a) = T^k(a+1), at step",c_nomeet:"No synchronous meeting within the search limit.",c_over:"First step where A exceeds B",c_nev:"none within limit",c_trunc:"A path reached the step limit before 1.",h_d:"Difference |B − A| by step",h_mt:"meeting",
+h_k:"Step k",h_a:"T^k(a)",h_oa:"Op A",h_b:"T^k(a+1)",h_ob:"Op B",h_df:"B − A",h_bg:"Larger",hl:"Row colors: cyan = difference 1, amber = changed, green = equal at the same step.",
+x_na:"The rule does not apply to this number (it needs a ≡ 2 mod 4). This is not an error.",x_t2a:"T²(a) computed",x_fa:"3a/2 + 1",x_t2b:"T²(a+1) computed",x_fb:"(3a+4)/2",x_df:"T²(a+1) − T²(a)",x_eq1:"Difference equals 1",x_fm:"Computed values match the formulas",amod:"a mod 4",
+f_i:"Application",f_lo:"Smaller before",f_hi:"Larger before",f_f:"F(a)",f_nh:"New larger",f_m4:"New smaller mod 4",f_ag:"F applicable again?",f_stop:"Chain stopped: the condition a ≡ 2 (mod 4) no longer holds.",f_cnt:"Applications performed",
+m_mod:"Modulus 2^(n+1)",m_exp:"Expected remainder 2^(n+1) − 2",m_in:"a is in the class",m_act:"Actual consecutive F applications",m_prd:"Rule predicts at least n applications",m_ok:"Matches the rule",m_bad:"Mismatch recorded",m_ref:"Reference check n = 1..5 (computed, smallest member of each class)",m_nerr:"n must be an integer from 1 to 200.",m_note:"A finite computed check, shown as observation.",
+s_scan:"Numbers scanned",s_mem:"Match the condition",s_test:"Numbers tested with F",s_comp:"Compatible",s_inc:"Incompatible",s_lim:"Range limited to 1,000,000 numbers and To must be at least From.",s_o1:"Number, ascending",s_o2:"Number, descending",s_o3:"F applications, high first",s_o4:"Incompatible first",s_c0:"Number",s_c1:"Remainder",s_c2:"Satisfies condition",s_c3:"Actual F applications",s_c4:"Compatible",
+g_sy:"Synchronous meeting",g_as:"First common value (asynchronous allowed)",g_val:"Common value",g_i:"Step in path of a",g_j:"Step in path of a+1",g_ty:"Meeting type",g_s:"Synchronous",g_a:"Asynchronous",g_ex:"Steps after adjacency ended",g_none:"No meeting was found within the search limit.",g_nn:"This does not mean a meeting is impossible.",
+d32:"Remainder test modulo 32 (n = 4)",d64:"Remainder test modulo 64 (n = 5)",
+n_h:"Hypothesis",n_u:"Number used (optional)",n_e:"Expected result",n_a:"Actual result",n_m:"Matched?",n_x:"Extra notes",n_x2:"Experiment",n_s:"Save note",n_c:"Cancel edit",n_un:"Undecided",n_none:"No notes yet.",n_bad:"Enter a valid positive integer or leave it empty.",n_ej:"Export JSON",n_ec:"Export CSV",edit:"Edit"});
+Object.assign(L.ar,{resn:"مختبر الأبحاث",r1:"عددان متجاوران",r2:"قاعدة الزوج",r3:"الانتقال F",r4:"فرضية البواقي",r5:"فحص مجال",r6:"التقاء المسارات",r7:"لوحة المقارنة",r8:"ملاحظات البحث",xms:"الحد الأقصى لخطوات المحاكاة (10 إلى 200,000)",xra:"العدد a",xfrom:"من",xto:"إلى",xall:"اختبر أيضًا الأعداد خارج الفئة",yes:"نعم",no:"لا",
+xdisc:"النتائج المحسوبة منفصلة عن العبارات النظرية. هذه التجارب لا تثبت حدسية كولاتز ولا تنفيها. كل تشغيل يُضاف كبطاقة جديدة وتبقى التشغيلات السابقة.",
+c_adj:"B − A = 1 حتى الخطوة",c_chg:"أول خطوة يكون فيها B − A ≠ 1",c_meet:"أول التقاء متزامن T^k(a) = T^k(a+1) عند الخطوة",c_nomeet:"لا يوجد التقاء متزامن ضمن حدود البحث.",c_over:"أول خطوة يتجاوز فيها A العدد B",c_nev:"لا يوجد ضمن الحد",c_trunc:"بلغ أحد المسارين حد الخطوات قبل الوصول إلى 1.",h_d:"الفرق |B − A| حسب الخطوة",h_mt:"التقاء",
+h_k:"الخطوة k",h_a:"T^k(a)",h_oa:"عملية A",h_b:"T^k(a+1)",h_ob:"عملية B",h_df:"B − A",h_bg:"الأكبر",hl:"ألوان الصفوف: سماوي = الفرق 1، كهرماني = تغيّر، أخضر = تساوٍ في الخطوة نفسها.",
+x_na:"القاعدة لا تنطبق على هذا العدد (تتطلب a ≡ 2 (mod 4)). هذا ليس خطأً.",x_t2a:"T²(a) المحسوب",x_fa:"3a/2 + 1",x_t2b:"T²(a+1) المحسوب",x_fb:"(3a+4)/2",x_df:"T²(a+1) − T²(a)",x_eq1:"الفرق يساوي 1",x_fm:"القيم المحسوبة تطابق الصيغ",amod:"a mod 4",
+f_i:"التطبيق",f_lo:"الأصغر قبل",f_hi:"الأكبر قبل",f_f:"F(a)",f_nh:"الأكبر الجديد",f_m4:"الأصغر الجديد mod 4",f_ag:"هل يُطبَّق F مجددًا؟",f_stop:"توقفت السلسلة: الشرط a ≡ 2 (mod 4) لم يعد متحققًا.",f_cnt:"عدد التطبيقات المنفذة",
+m_mod:"المقياس 2^(n+1)",m_exp:"الباقي المتوقع 2^(n+1) − 2",m_in:"العدد a ينتمي إلى الفئة",m_act:"عدد تطبيقات F المتتالية الفعلي",m_prd:"القاعدة تتوقع n تطبيقات على الأقل",m_ok:"مطابق للقاعدة",m_bad:"تم تسجيل اختلاف",m_ref:"فحص مرجعي n = 1..5 (محسوب، أصغر عضو في كل فئة)",m_nerr:"يجب أن يكون n عددًا صحيحًا من 1 إلى 200.",m_note:"فحص حسابي منتهٍ، يُعرض كملاحظة.",
+s_scan:"الأعداد المفحوصة",s_mem:"المطابقة للشرط",s_test:"الأعداد المختبرة بـ F",s_comp:"المتوافقة",s_inc:"غير المتوافقة",s_lim:"المجال محدود بمليون عدد، ويجب أن تكون \"إلى\" ≥ \"من\".",s_o1:"العدد تصاعديًا",s_o2:"العدد تنازليًا",s_o3:"تطبيقات F الأكثر أولًا",s_o4:"غير المتوافقة أولًا",s_c0:"العدد",s_c1:"الباقي",s_c2:"يحقق الشرط",s_c3:"تطبيقات F الفعلية",s_c4:"متوافق",
+g_sy:"الالتقاء المتزامن",g_as:"أول قيمة مشتركة (يُسمح بعدم التزامن)",g_val:"القيمة المشتركة",g_i:"الخطوة في مسار a",g_j:"الخطوة في مسار a+1",g_ty:"نوع الالتقاء",g_s:"متزامن",g_a:"غير متزامن",g_ex:"الخطوات بعد انتهاء التجاور",g_none:"لم يتم العثور على التقاء ضمن حدود البحث.",g_nn:"هذا لا يعني أن الالتقاء مستحيل.",
+d32:"اختبار الباقي بترديد 32 (n = 4)",d64:"اختبار الباقي بترديد 64 (n = 5)",
+n_h:"الفرضية",n_u:"العدد المستخدم (اختياري)",n_e:"النتيجة المتوقعة",n_a:"النتيجة الفعلية",n_m:"هل توافقا؟",n_x:"ملاحظات إضافية",n_x2:"التجربة",n_s:"احفظ الملاحظة",n_c:"إلغاء التعديل",n_un:"غير محدد",n_none:"لا توجد ملاحظات بعد.",n_bad:"أدخل عددًا صحيحًا موجبًا صالحًا أو اتركه فارغًا.",n_ej:"تصدير JSON",n_ec:"تصدير CSV",edit:"تعديل"});
+/*RMATH*/
+const T1=v=>v&1n?3n*v+1n:v/2n,opn=v=>v&1n?"3n+1":"n/2",Fok=a=>a%4n===2n,Fv=a=>3n*(a/2n)+1n;
+const v2=x=>{let c=0;while(!(x&1n)){x>>=1n;c++}return c};
+const pth=(a,K)=>{const p=[a];for(let i=0;i<K;i++)p.push(T1(p[i]));return p};
+const to1=(a,cap)=>{let c=0;while(a!==1n&&c<cap){a=T1(a);c++}return c};
+function fchain(a,lim){const r=[];let x=a;while(Fok(x)&&r.length<lim){const f=Fv(x);r.push({i:r.length+1,lo:x,hi:x+1n,f,nh:f+1n,m:f%4n,ag:Fok(f)});x=f}return r}
+const fcount=a=>{let x=a,c=0;while(Fok(x)){x=Fv(x);c++}return c};
+function pair(a,cap){const sa=to1(a,cap),sb=to1(a+1n,cap),K=Math.min(Math.max(sa,sb)+4,cap),A=pth(a,K),B=pth(a+1n,K),D=A.map((v,k)=>B[k]-v);
+ let fc=-1,me=-1,ov=-1;D.forEach((d,k)=>{if(d!==1n&&fc<0)fc=k;if(d===0n&&me<0)me=k;if(d<0n&&ov<0)ov=k});return{A,B,D,K,fc,me,ov,tr:sa>=cap||sb>=cap}}
+function meet(P){const m=new Map();P.A.forEach((v,i)=>{if(!m.has(v))m.set(v,i)});for(let j=0;j<P.B.length;j++)if(m.has(P.B[j]))return{v:P.B[j],i:m.get(P.B[j]),j};return null}
+function mcheck(a,n){const M=1n<<BigInt(n+1),E=M-2n,inC=a%M===E,c=fcount(a);return{M,E,inC,c,ok:inC===(c>=n)}}
+function rtests(){const T=[],q=(n,c)=>T.push([n,!!c]);
+ q("F chain of 62 is 62 → 94 → 142 → 214 → 322 → 484, each step 3a/2+1",(()=>{const c=fchain(62n,99);return[62n].concat(c.map(r=>r.f)).join()==="62,94,142,214,322,484"&&c.every(r=>r.f===3n*r.lo/2n+1n)&&c.length===5})());
+ q("T² rule: a ≡ 2 mod 4 gives T²(a+1) − T²(a) = 1 (a up to 2000)",(()=>{for(let a=2n;a<=2000n;a+=4n)if(T1(T1(a+1n))-T1(T1(a))!==1n||T1(T1(a))!==3n*a/2n+1n)return false;return true})());
+ q("residue rule agrees with computed counts, n = 1..5, a = 1..4000",(()=>{for(let n=1;n<=5;n++)for(let a=1n;a<=4000n;a++)if(!mcheck(a,n).ok)return false;return true})());
+ q("a = 10 (≡ 2 mod 4) is outside the n = 2 class and has 1 application",(()=>{const m=mcheck(10n,2);return!m.inC&&m.c===1})());
+ q("62 is in the n = 5 class (mod 64, remainder 62) with 5 applications",(()=>{const m=mcheck(62n,5);return m.M===64n&&m.E===62n&&m.inC&&m.c===5})());
+ q("2^(n+1) − 2 gives exactly n applications, n = 1..5",[1,2,3,4,5].every(n=>fcount((1n<<BigInt(n+1))-2n)===n));
+ q("large number 2^100 − 2 gives exactly 99 applications",fcount((1n<<100n)-2n)===99);
+ q("a = 7 does not satisfy the condition: 0 applications",fcount(7n)===0&&fchain(7n,9).length===0);
+ q("synchronous meeting equals brute-force T^k comparison, a = 1..300",(()=>{for(let a=1n;a<=300n;a++){const P=pair(a,10000);let x=a,y=a+1n,k=0,b=-1;while(k<=P.K){if(x===y){b=k;break}x=T1(x);y=T1(y);k++}if(b!==P.me)return false}return true})());
+ q("a = 1 and 2: common value exists but only asynchronously (no synchronous meeting)",(()=>{const P=pair(1n,10000),m=meet(P);return P.me===-1&&m&&m.i!==m.j})());
+ q("paths of 62 and 63 start with difference 1",pair(62n,10000).D[0]===1n);
+ q("computed: F applications = v2(a+2) − 1 for a ≡ 2 mod 4, a up to 3000",(()=>{for(let a=2n;a<=3000n;a+=4n)if(fcount(a)!==v2(a+2n)-1)return false;return true})());
+ return T}
+/*END*/
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const maxS=()=>{const x=Number($("#xms").value);return Number.isFinite(x)?Math.min(Math.max(Math.trunc(x),10),200000):10000};
+const chip=(a,b,c)=>`<div class="k ${c||""}"><small>${a}</small><b>${b}</b></div>`,yn=v=>t(v?"yes":"no");
+const mk=(tag,cls,html)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d};
+function card(id,title){const o=$("#xo"+id),c=mk("div","cd","<b>"+title+"</b> <span class='mu'>"+new Date().toLocaleTimeString()+"</span>");o.prepend(c);while(o.children.length>10)o.lastChild.remove();return c}
+function pgt(h,head,rows){const d=mk("div");h.append(d);let p=0;const P=100,tot=Math.max(1,Math.ceil(rows.length/P));
+ const dr=()=>{d.innerHTML=`<div class="row"><button class="pb">&lt;</button><span>${p+1} / ${tot}</span><button class="pn">&gt;</button></div><div class="sc"><table><tr>${head.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.slice(p*P,p*P+P).map(r=>`<tr class="${r.c||""}">${r.v.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  d.querySelector(".pb").onclick=()=>{p=Math.max(0,p-1);dr()};d.querySelector(".pn").onclick=()=>{p=Math.min(tot-1,p+1);dr()}};dr()}
+function x1(a,h,P){P=P||pair(a,maxS());const{A,B,D}=P,G=P.me<0?[]:[[P.me,A[P.me],"#4ade80",t("h_mt")]];
+ h.append(mk("div","g",chip(t("c_adj"),P.fc<0?"≥ "+P.K:P.fc-1)+chip(t("c_chg"),P.fc<0?t("c_nev"):P.fc)+chip(t("c_meet"),P.me<0?t("c_nomeet"):P.me,P.me<0?"":"ok")+chip(t("c_over"),P.ov<0?t("c_nev"):P.ov)));
+ if(P.tr)h.append(mk("div","note",t("c_trunc")));
+ const lb=mk("label","mu",'<input type="checkbox"> '+t("log")),c1=mk("div","ch"),c2=mk("div","ch");h.append(lb,c1,mk("h3","",t("h_d")),c2);
+ const adj=[];D.forEach((d,k)=>{if(d===1n)adj.push([k,A[k]])});
+ const dr=()=>chart(c1,[{name:"a",c:"#22d3ee",p:A.map((v,k)=>[k,v])},{name:"a+1",c:"#a78bfa",p:B.map((v,k)=>[k,v])},{name:"B−A=1",c:"#fbbf24",dots:1,p:adj}],{log:lb.firstChild.checked,mark:G,reset:false});
+ lb.firstChild.onchange=dr;dr();chart(c2,[{name:"|B−A|",c:"#f87171",p:D.map((d,k)=>[k,d<0n?-d:d])}],{mark:P.me<0?[]:[[P.me,0n,"#4ade80",t("h_mt")]]});
+ h.append(mk("div","mu",t("hl")));
+ pgt(h,[t("h_k"),t("h_a"),t("h_oa"),t("h_b"),t("h_ob"),t("h_df"),t("h_bg")],A.map((v,k)=>({v:[k,F(v),opn(v),F(B[k]),opn(B[k]),F(D[k]),v>B[k]?"A":v<B[k]?"B":"="],c:D[k]===1n?"adj":D[k]===0n?"eq":"chg"})))}
+function x2(a,h){if(!Fok(a)){h.append(mk("div","g",chip(t("amod"),a%4n)),mk("div","note",t("x_na")));return}
+ const ta=T1(T1(a)),tb=T1(T1(a+1n)),d=tb-ta,fa=3n*(a/2n)+1n,fb=(3n*a+4n)/2n;
+ h.append(mk("div","g",chip(t("amod"),a%4n)+chip(t("x_t2a"),F(ta))+chip(t("x_fa"),F(fa))+chip(t("x_t2b"),F(tb))+chip(t("x_fb"),F(fb))+chip(t("x_df"),F(d))+chip(t("x_eq1"),yn(d===1n),d===1n?"ok":"bad")+chip(t("x_fm"),yn(ta===fa&&tb===fb),ta===fa&&tb===fb?"ok":"bad")))}
+function x3(a,h){const r=fchain(a,10000);if(!r.length){h.append(mk("div","g",chip(t("amod"),a%4n)),mk("div","note",t("x_na")));return}
+ pgt(h,[t("f_i"),t("f_lo"),t("f_hi"),t("f_f"),t("f_nh"),t("f_m4"),t("f_ag")],r.map(x=>({v:[x.i,F(x.lo),F(x.hi),F(x.f),F(x.nh),x.m,yn(x.ag)]})));
+ h.append(mk("div","g",chip(t("f_cnt"),r.length)),mk("div","note",t("f_stop")))}
+function x4(a,n,h,ref){const m=mcheck(a,n);
+ h.append(mk("div","eq",`a ≡ 2<sup>n+1</sup> − 2 (mod 2<sup>n+1</sup>) &nbsp; n = ${n}: &nbsp; a ≡ ${m.E} (mod ${m.M})`),mk("div","g",chip(t("m_mod"),F(m.M))+chip(t("m_exp"),F(m.E))+chip("a mod "+F(m.M),F(a%m.M))+chip(t("m_in"),yn(m.inC))+chip(t("m_act"),m.c)+chip(t("m_prd"),yn(m.inC))+chip(m.ok?t("m_ok"):t("m_bad"),yn(m.ok),m.ok?"ok":"bad")),mk("div","note",t("m_note")));
+ if(ref){let s=`<h3>${t("m_ref")}</h3><div class="sc"><table><tr><th>n</th><th>2^(n+1)</th><th>2^(n+1) − 2</th><th>${t("m_act")}</th><th>${t("m_ok")}</th></tr>`;
+  for(let k=1;k<=5;k++){const q=mcheck((1n<<BigInt(k+1))-2n,k);s+=`<tr><td>${k}</td><td>${q.M}</td><td>${q.E}</td><td>${q.c}</td><td class="${q.c===k&&q.ok?"ok":"bad"}">${yn(q.c===k&&q.ok)}</td></tr>`}h.append(mk("div","",s+"</table></div>"))}}
+async function x5(a0,b0,n,all,h){const M=1n<<BigInt(n+1),E=M-2n,N=Number(b0-a0)+1,rows=[];let tested=0,mem=0,comp=0,inc=0,it=0;
+ const pr=mk("progress");pr.max=N;pr.value=0;h.append(pr);
+ let x=all?a0:a0+(((E-a0%M)%M)+M)%M;const st=all?1n:M;
+ for(;x<=b0;x+=st){const mb=x%M===E,c=fcount(x),ok=mb===(c>=n);tested++;if(mb)mem++;ok?comp++:inc++;if(mb||!ok)rows.push({n:x,r:x%M,mb,c,ok});
+  if(++it%20000===0){pr.value=Number(x-a0);await new Promise(r=>setTimeout(r))}}
+ pr.remove();h.append(mk("div","g",chip(t("s_scan"),N)+chip(t("s_mem"),mem)+chip(t("s_test"),tested)+chip(t("s_comp"),comp,"ok")+chip(t("s_inc"),inc,inc?"bad":"")));
+ const sel=mk("select","",[1,2,3,4].map(i=>`<option value="${i}">${t("s_o"+i)}</option>`).join("")),bt=mk("button","",t("csv")),v=mk("div");h.append(mk("div","row"),v);h.lastChild.previousSibling.append(sel,bt);
+ const heads=[t("s_c0"),t("s_c1"),t("s_c2"),t("s_c3"),t("s_c4")],cm={1:(p,q)=>p.n<q.n?-1:1,2:(p,q)=>p.n>q.n?-1:1,3:(p,q)=>q.c-p.c,4:(p,q)=>(p.ok-q.ok)||(p.n<q.n?-1:1)};
+ const rd=()=>{v.innerHTML="";pgt(v,heads,[...rows].sort(cm[sel.value]).map(r=>({v:[F(r.n),F(r.r),yn(r.mb),r.c,yn(r.ok)],c:r.ok?"":"chg"})))};sel.onchange=rd;rd();
+ bt.onclick=()=>dl(`collatz-scan-${a0}-${b0}-n${n}.csv`,"number,remainder,satisfies_condition,actual_F_applications,compatible\n"+rows.map(r=>[r.n,r.r,r.mb,r.c,r.ok].join(",")).join("\n"),"text/csv")}
+function x6(a,h,P){P=P||pair(a,maxS());const m=meet(P);
+ h.append(mk("h3","",t("g_sy")),mk("div","g",P.me<0?chip(t("g_sy"),t("c_nomeet")):chip(t("g_val"),F(P.A[P.me]),"ok")+chip(t("g_i"),P.me)+chip(t("g_j"),P.me)+chip(t("g_ex"),P.me-P.fc)),mk("h3","",t("g_as")));
+ if(!m)h.append(mk("div","note",t("g_none")+" "+t("g_nn")));
+ else h.append(mk("div","g",chip(t("g_val"),F(m.v))+chip(t("g_i"),m.i)+chip(t("g_j"),m.j)+chip(t("g_ty"),m.i===m.j?t("g_s"):t("g_a"))+chip(t("g_ex"),P.fc<0?"-":Math.max(m.i,m.j)-P.fc)));
+ if(P.tr)h.append(mk("div","note",t("c_trunc")))}
+const getA=i=>{const p=parse($("#xi"+i).value);$("#xe"+i).textContent=p.e?t(p.e):"";return p.v};
+const RUN={1(){const a=getA(1);if(a!==undefined)x1(a,card(1,"a = "+F(a)))},2(){const a=getA(2);if(a!==undefined)x2(a,card(2,"a = "+F(a)))},3(){const a=getA(3);if(a!==undefined)x3(a,card(3,"a = "+F(a)))},
+ 4(){const a=getA(4);if(a===undefined)return;const n=Number($("#xn4").value);if(!Number.isInteger(n)||n<1||n>200){$("#xe4").textContent=t("m_nerr");return}x4(a,n,card(4,"a = "+F(a)+", n = "+n),true)},
+ 5(){const a=parse($("#xfa").value),b=parse($("#xfb").value),n=Number($("#xn5").value),e=a.e||b.e,E=$("#xe5");E.textContent=e?t(e):"";if(e)return;
+  if(!Number.isInteger(n)||n<1||n>200){E.textContent=t("m_nerr");return}if(b.v<a.v||b.v-a.v>=1000000n){E.textContent=t("s_lim");return}
+  x5(a.v,b.v,n,$("#xall").checked,card(5,`${F(a.v)} – ${F(b.v)}, n = ${n}`))},
+ 6(){const a=getA(6);if(a!==undefined)x6(a,card(6,"a = "+F(a)))},
+ 7(){const a=getA(7);if(a===undefined)return;const c=card(7,"a = "+F(a)+", a+1 = "+F(a+1n)),P=pair(a,maxS()),sec=(k,fn)=>{const d=mk("div");d.append(mk("h3","",t(k)));c.append(d);fn(d)};
+  sec("r1",d=>x1(a,d,P));sec("r3",d=>x3(a,d));sec("d32",d=>x4(a,4,d,false));sec("d64",d=>x4(a,5,d,false));sec("r6",d=>x6(a,d,P))}};
+/* notes */
+const RK="collatzlab.research";let redit=null,xcur=1;
+const rload=()=>{try{const a=JSON.parse(localStorage.getItem(RK)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.id==="string"):[]}catch(e){return[]}},rput=a=>{try{localStorage.setItem(RK,JSON.stringify(a))}catch(e){$("#xne").textContent="Storage unavailable"}};
+function nsave(){const u=$("#xnu").value.trim();let num="";if(u){const p=parse(u);if(p.e){$("#xne").textContent=t("n_bad");return}num=p.v.toString()}$("#xne").textContent="";
+ const o={id:redit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),exp:$("#xnx").value,hyp:$("#xnh").value,num,expd:$("#xnex").value,act:$("#xnac").value,m:$("#xnm").value,extra:$("#xnxt").value,ts:new Date().toISOString()};
+ const a=rload(),i=a.findIndex(x=>x.id===o.id);i<0?a.unshift(o):a[i]=o;rput(a);redit=null;["xnh","xnu","xnex","xnac","xnxt"].forEach(i=>$("#"+i).value="");$("#xnc").hidden=true;nrl()}
+function nrl(){const a=rload();$("#xnl").innerHTML=a.length?a.map(x=>`<div class="cd"><b>${t("r"+x.exp)}</b> <span class="mu">${(x.ts||"").slice(0,10)} · ${x.num?"a = "+esc(x.num):""} · ${t(x.m==="yes"?"yes":x.m==="no"?"no":"n_un")}</span><p><b>${t("n_h")}:</b> ${esc(x.hyp)}<br><b>${t("n_e")}:</b> ${esc(x.expd)}<br><b>${t("n_a")}:</b> ${esc(x.act)}<br>${esc(x.extra)}</p><div class="row"><button data-ne="${x.id}">${t("edit")}</button><button data-nd="${x.id}">${t("del")}</button></div></div>`).join(""):`<p class="mu">${t("n_none")}</p>`;
+ $$("[data-nd]").forEach(b=>b.onclick=()=>{rput(rload().filter(x=>x.id!==b.dataset.nd));nrl()});
+ $$("[data-ne]").forEach(b=>b.onclick=()=>{const x=rload().find(y=>y.id===b.dataset.ne);if(!x)return;redit=x.id;$("#xnx").value=x.exp;$("#xnh").value=x.hyp;$("#xnu").value=x.num;$("#xnex").value=x.expd;$("#xnac").value=x.act;$("#xnm").value=x.m;$("#xnxt").value=x.extra;$("#xnc").hidden=false;xshow(8)})}
+function xshow(i){xcur=i;$$("#xb .xp").forEach(p=>p.hidden=p.dataset.p!==String(i));$$("#xt button").forEach(b=>b.classList.toggle("on",b.dataset.p===String(i)))}
+function rlang(){$("#xt").innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<button data-p="${i}">${t("r"+i)}</button>`).join("");$$("#xt button").forEach(b=>b.onclick=()=>xshow(+b.dataset.p));
+ const e=$("#xnx").value||"1",m=$("#xnm").value||"unk";$("#xnx").innerHTML=[1,2,3,4,5,6,7].map(i=>`<option value="${i}">${t("r"+i)}</option>`).join("");$("#xnx").value=e;
+ $("#xnm").innerHTML=`<option value="yes">${t("yes")}</option><option value="no">${t("no")}</option><option value="unk">${t("n_un")}</option>`;$("#xnm").value=m;xshow(xcur);nrl()}
+const one=i=>`<div class="xp cd" data-p="${i}" hidden><div class="row"><label><span data-i="xra"></span> <input id="xi${i}" type="text" inputmode="numeric" value="62" size="16"></label>${i==4?'<label>n <input id="xn4" type="number" min="1" max="200" value="5" style="width:80px"></label>':""}<button class="pri" data-run="${i}" data-i="run"></button></div><div class="er" id="xe${i}"></div><div id="xo${i}"></div></div>`;
+const ta=(id,k)=>`<label class="mu"><span data-i="${k}"></span><textarea id="${id}" rows="2" style="width:100%"></textarea></label>`;
+$("#xb").innerHTML=one(1)+one(2)+one(3)+one(4)+`<div class="xp cd" data-p="5" hidden><div class="row"><label><span data-i="xfrom"></span> <input id="xfa" type="text" inputmode="numeric" value="1" size="10"></label><label><span data-i="xto"></span> <input id="xfb" type="text" inputmode="numeric" value="10000" size="10"></label><label>n <input id="xn5" type="number" min="1" max="200" value="3" style="width:80px"></label><label><input type="checkbox" id="xall"> <span data-i="xall"></span></label><button class="pri" data-run="5" data-i="run"></button></div><div class="er" id="xe5"></div><div id="xo5"></div></div>`+one(6)+one(7)+
+ `<div class="xp cd" data-p="8" hidden><div class="row"><label><span data-i="n_x2"></span> <select id="xnx"></select></label><label><span data-i="n_u"></span> <input id="xnu" type="text" inputmode="numeric" size="14"></label><label><span data-i="n_m"></span> <select id="xnm"></select></label></div>${ta("xnh","n_h")}${ta("xnex","n_e")}${ta("xnac","n_a")}${ta("xnxt","n_x")}<div class="row"><button class="pri" id="xns" data-i="n_s"></button><button id="xnc" data-i="n_c" hidden></button><button id="xnj" data-i="n_ej"></button><button id="xnv" data-i="n_ec"></button></div><div class="er" id="xne"></div><div id="xnl"></div></div>`;
+$$("[data-run]").forEach(b=>b.onclick=()=>RUN[b.dataset.run]());$$("#xb input[type=text]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter"&&i.id.startsWith("xi"))RUN[i.id.slice(2)]()});
+$("#xns").onclick=nsave;$("#xnc").onclick=()=>{redit=null;$("#xnc").hidden=true;["xnh","xnu","xnex","xnac","xnxt"].forEach(i=>$("#"+i).value="")};
+$("#xnj").onclick=()=>dl("collatz-research-notes.json",JSON.stringify(rload(),null,2),"application/json");
+$("#xnv").onclick=()=>dl("collatz-research-notes.csv","id,experiment,number,hypothesis,expected,actual,matched,notes,timestamp\n"+rload().map(x=>[x.id,x.exp,x.num,x.hyp,x.expd,x.act,x.m,x.extra,x.ts].map(csvq).join(",")).join("\n"),"text/csv");
+const _tests=tests;tests=()=>_tests().concat(rtests());
 $("#n").value="27";applyLang();
 </script></body></html>
